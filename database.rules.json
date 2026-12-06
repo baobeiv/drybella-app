@@ -1,0 +1,44 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+
+    "compartments": {
+      ".read": true,
+      "$id": {
+        ".validate": "$id === 'A1' || $id === 'A2' || $id === 'A3'",
+
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+
+        "umb": {
+          ".validate": "newData.isBoolean()",
+          ".write": "auth != null && (!data.parent().child('sess').exists() || data.parent().child('sess/tok').val() === auth.uid)"
+        },
+
+        "fault": { ".validate": "newData.isString() && newData.val().matches(/^E0[1-7]$/)" },
+        "conn": { ".validate": "newData.val() === 'online' || newData.val() === 'offline'" },
+        "lc": { ".validate": "newData.hasChildren()" },
+
+        "sess": {
+          ".validate": "newData.hasChildren(['tok','type','dur','t0'])",
+          ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('tok').val() === auth.uid && newData.child('t0').val() === now && !newData.child('fz').exists() && ((newData.child('type').val() === 'long' && newData.child('dur').val() === 40) || (newData.child('type').val() === 'fold' && newData.child('dur').val() === 60)) && data.parent().child('umb').val() === true && !data.parent().child('fault').exists() && (!data.parent().child('conn').exists() || data.parent().child('conn').val() === 'online')) || (data.child('tok').val() === auth.uid && !newData.exists() && data.parent().child('umb').val() === false))",
+          "tok": { ".validate": "newData.isString()" },
+          "type": { ".validate": "newData.val() === 'long' || newData.val() === 'fold'" },
+          "dur": { ".validate": "newData.isNumber()" },
+          "t0": { ".validate": "newData.isNumber()" },
+          "fz": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
