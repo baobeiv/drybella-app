@@ -1,4 +1,4 @@
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useStore } from './lib/store.jsx';
 import { SIM_MODE } from './lib/config';
 import { Toasts } from './lib/toast.jsx';
@@ -12,14 +12,16 @@ const SYNC = { local: 'local-only sync', online: 'cloud sync on', connecting: 'c
 
 export default function App() {
   const { status } = useStore();
+  const { pathname } = useLocation();
+  const isCustomer = /^\/compartment(?:\/|$)/i.test(pathname);
   return (
     <>
-      <div className="sim">
+      {!isCustomer && <div className="sim">
         <span>{SIM_MODE ? 'SIMULATION MODE · hardware not connected' : 'LIVE'} · {SYNC[status]}</span>
         <span>
           <Link to="/">Hub</Link> · <Link to="/machine">Machine</Link> · <Link to="/demo">Demo</Link> · <Link to="/qr">QR</Link>
         </span>
-      </div>
+      </div>}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/compartment/:id" element={<Customer />} />
